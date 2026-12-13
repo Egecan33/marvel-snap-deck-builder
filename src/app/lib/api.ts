@@ -88,6 +88,8 @@ export const importDeck = (text: string, format?: string) => call<ImportResponse
 export const exportDeck = (deck: Deck) => call<ExportResponse>('POST', '/api/export', { deck });
 
 export const getCollection = (signal?: AbortSignal) => call<CollectionSummary>('GET', '/api/collection', undefined, signal);
+export const getCollectionCards = (signal?: AbortSignal) => call<{ cards: CardView[] }>('GET', '/api/collection/cards', undefined, signal);
+export const setCollectionCard = (defId: string, owned: boolean) => call<{ summary: CollectionSummary }>('POST', '/api/collection', { defId, owned });
 export const importCollection = (text: string, mode: 'add' | 'replace') =>
   call<{ added: number; unresolved: string[]; kind: string; summary: CollectionSummary }>('POST', '/api/collection', { text, mode });
 export const setSeries = (series: number, owned: boolean) => call<{ summary: CollectionSummary }>('POST', '/api/collection', { series, owned });

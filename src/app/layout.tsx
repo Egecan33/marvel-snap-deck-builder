@@ -11,7 +11,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body className="antialiased">
+      {/* Browser extensions (Grammarly and similar) add attributes to <body> before React hydrates; ignore that one-level diff. */}
+      <body className="antialiased" suppressHydrationWarning>
         <Shell>{children}</Shell>
       </body>
     </html>

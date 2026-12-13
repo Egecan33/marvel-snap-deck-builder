@@ -30,7 +30,7 @@ Runs on your own machine. No account, no AI at runtime: every number comes from 
 - **Improve** a pasted list or deck code: ordered one-card swaps ("stronger" or "more original") with rating and novelty deltas, accepted or rejected one at a time. Locked cards are never cut.
 - **Theorycraft**: turn 1-6 energy plan with draw odds, plan assembly odds and what each piece is worth, sequencing, location shape, packages, one-card-away plans, the most played archetypes, tech choices, risks.
 - **Discover** under-explored pairs and triples: strong interaction, rarely played together. One click brews around them.
-- **Collection** import (pasted list or deck codes) plus per-series marking, and an owned-only mode for building.
+- **Collection**: every released card on one page; click a card to mark it owned (unowned art is grey). Search names and abilities, filter by ownership, energy and series, sort by name, cost, power or series. Import (pasted list or deck codes) and per-series marking are still there, with an owned-only mode for building.
 
 <table>
 <tr>

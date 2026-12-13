@@ -20,7 +20,7 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } }],
   webServer: {
-    command: 'tsx tests/e2e/copy-db.ts && next dev -p 3230',
+    command: 'tsx tests/e2e/copy-db.ts && next dev --webpack -p 3230',
     env: { SNAP_FORGE_DB: E2E_DB },
     url: `http://localhost:${PORT}/api/status`,
     reuseExistingServer: false,

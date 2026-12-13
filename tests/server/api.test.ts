@@ -7,6 +7,7 @@ import * as buildRoute from '@/app/api/build/route';
 import * as cardRoute from '@/app/api/card/[id]/route';
 import * as cardsRoute from '@/app/api/cards/route';
 import * as collectionRoute from '@/app/api/collection/route';
+import * as collectionCardsRoute from '@/app/api/collection/cards/route';
 import * as deckRoute from '@/app/api/decks/[id]/route';
 import * as decksRoute from '@/app/api/decks/route';
 import * as exportRoute from '@/app/api/export/route';
@@ -18,7 +19,7 @@ import * as settingsRoute from '@/app/api/settings/route';
 import * as statusRoute from '@/app/api/status/route';
 import * as syncRoute from '@/app/api/sync/route';
 import type { BuildOutcome, Deck } from '@/engine/types';
-import type { AnalyzeResponse, CardsResponse, CollectionSummary, DeckResponse, ImportResponse, StatusResponse } from '@/server/api-types';
+import type { AnalyzeResponse, CardsResponse, CardView, CollectionSummary, DeckResponse, ImportResponse, StatusResponse } from '@/server/api-types';
 import type { Db } from '@/server/db';
 import { deckText } from '../helpers/fixture-db';
 import { seedDb, useServerDb } from './server-db';
@@ -31,7 +32,7 @@ const ROUTES: [RegExp, RouteModule][] = [
   [/^\/api\/decks\/(?<id>[^/]+)$/, deckRoute], [/^\/api\/analyze$/, analyzeRoute], [/^\/api\/cards$/, cardsRoute],
   [/^\/api\/card\/(?<id>[^/]+)$/, cardRoute], [/^\/api\/build$/, buildRoute], [/^\/api\/improve$/, improveRoute],
   [/^\/api\/gems$/, gemsRoute], [/^\/api\/import$/, importRoute], [/^\/api\/export$/, exportRoute],
-  [/^\/api\/collection$/, collectionRoute], [/^\/api\/settings$/, settingsRoute], [/^\/api\/img\/(?<file>[^/]+)$/, imgRoute],
+  [/^\/api\/collection$/, collectionRoute], [/^\/api\/collection\/cards$/, collectionCardsRoute], [/^\/api\/settings$/, settingsRoute], [/^\/api\/img\/(?<file>[^/]+)$/, imgRoute],
 ];
 
 /** Calls the route handler a real request to `url` would reach. */
@@ -307,6 +308,53 @@ describe('build, improve and collection', () => {
     expect((await request('POST', '/api/collection', { series: 'x', owned: true })).status).toBe(400);
     const cleared = await call<CollectionSummary>('DELETE', '/api/collection');
     expect(cleared.owned).toBe(0);
+  });
+
+  it('adds and removes individual cards idempotently and refreshes ownership caches', async () => {
+    await call('DELETE', '/api/collection');
+    await call('POST', '/api/collection', { text: 'Patriot' });
+    const on = await call<{ summary: CollectionSummary }>('POST', '/api/collection', { defId: 'Hulk', owned: true });
+    expect(on.summary.ownedIds).toEqual(['Hulk', 'Patriot']);
+    const again = await call<{ summary: CollectionSummary }>('POST', '/api/collection', { defId: 'Hulk', owned: true });
+    expect(again.summary.owned).toBe(2);
+    const filtered = await call<CardsResponse>('POST', '/api/cards', { deck: deckOf([]), filters: { owned: true }, pageSize: 1000 });
+    expect(filtered.cards.map((c) => c.card.defId).sort()).toEqual(['Hulk', 'Patriot']);
+    const off = await call<{ summary: CollectionSummary }>('POST', '/api/collection', { defId: 'Hulk', owned: false });
+    expect(off.summary.ownedIds).toEqual(['Patriot']);
+    const twice = await call<{ summary: CollectionSummary }>('POST', '/api/collection', { defId: 'Hulk', owned: false });
+    expect(twice.summary.ownedIds).toEqual(['Patriot']);
+    const remaining = await call<CardsResponse>('POST', '/api/cards', { deck: deckOf([]), filters: { owned: true }, pageSize: 1000 });
+    expect(remaining.cards.map((c) => c.card.defId)).toEqual(['Patriot']);
+  });
+
+  it('rejects invalid individual ownership updates without changing the collection', async () => {
+    const before = await call<CollectionSummary>('GET', '/api/collection');
+    const invalid = [
+      { defId: 'NotACard', owned: true }, { defId: '', owned: true }, { defId: 1, owned: true },
+      { defId: 'Hulk', owned: 'true' }, { defId: 'Hulk' },
+    ];
+    for (const body of invalid) expect((await request('POST', '/api/collection', body)).status).toBe(400);
+    const nonReleased = db.prepare("SELECT def_id AS id FROM cards WHERE class = 'token' LIMIT 1").get() as { id: string };
+    expect((await request('POST', '/api/collection', { defId: nonReleased.id, owned: true })).status).toBe(400);
+    expect(await call<CollectionSummary>('GET', '/api/collection')).toEqual(before);
+  });
+
+  it('collection catalog includes all released cards even with owned-only enabled', async () => {
+    await call('PUT', '/api/settings', { settings: { ownedOnly: true } });
+    try {
+      const catalog = await call<{ cards: CardView[] }>('GET', '/api/collection/cards');
+      const summary = await call<CollectionSummary>('GET', '/api/collection');
+      expect(catalog.cards).toHaveLength(summary.released);
+      expect(new Set(catalog.cards.map((c) => c.defId)).size).toBe(summary.released);
+      expect(catalog.cards.some((c) => !summary.ownedIds.includes(c.defId))).toBe(true);
+      for (const card of catalog.cards) {
+        expect(card.cardClass).toBe('released');
+        expect(card).not.toHaveProperty('rawText');
+      }
+      expect(catalog.cards.map((c) => c.name)).toEqual(catalog.cards.map((c) => c.name).sort((a, b) => a.localeCompare(b, 'en')));
+    } finally {
+      await call('PUT', '/api/settings', { settings: { ownedOnly: false } });
+    }
   });
 });
 

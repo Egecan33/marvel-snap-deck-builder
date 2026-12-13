@@ -58,6 +58,18 @@ export function importCollection(text: unknown, mode: unknown = 'add'): { added:
   return { added, unresolved: parsed.unresolved, kind: parsed.kind, summary: collectionSummary() };
 }
 
+/** Explicit ownership makes individual updates safe to repeat after a retry. */
+export function setCollectionCard(defId: unknown, owned: unknown): CollectionSummary {
+  if (typeof defId !== 'string' || loadCardDb().get(defId)?.cardClass !== 'released') {
+    throw new HttpError(400, 'defId must identify a released card.');
+  }
+  if (typeof owned !== 'boolean') throw new HttpError(400, 'owned must be true or false.');
+  if (owned) addIds([defId]);
+  else getDb().prepare('DELETE FROM collection WHERE def_id = ?').run(defId);
+  changed();
+  return collectionSummary();
+}
+
 /** Per-series bulk toggle: own (or stop owning) every released card of one series code. */
 export function setSeries(series: unknown, owned: unknown): CollectionSummary {
   if (typeof series !== 'number' || !Number.isInteger(series)) throw new HttpError(400, 'series must be a series code (a whole number).');

@@ -4,6 +4,12 @@ This file is the single place a new session reads to continue the build if the p
 
 Last updated: 2026-11-13. Stages 0-6 done, including a calibration pass and a check of the running UI by the orchestrator (Hela brews into a legal Discard deck sharing 3 of 12 cards with the Discard archetype; Kahhori is refused for having only 2 partners, a known recall gap). Stage 7 (package and publish, plan Task 13) done: public repository and release v0.1.0 on 2026-11-13, after the owner's yes; see the stage table. All stages are done.
 
+## Collection browser update (2026-11-15)
+
+The Collection page now leads with the complete released-card catalog, independently of the owned-only build setting. Click any card to persist its ownership; unowned artwork is grey with an Add label. Search names and abilities, filter by ownership, energy and series, and sort by name, cost, power or series in either direction. Pages show 60 cards. Imports and per-series bulk controls remain below the grid. All collection mutations share a saving lock, and failed requests retain the saved ownership state.
+
+Verification: `pnpm typecheck`; all 454 unit tests; six collection browser tests plus the existing import/owned-only build flow (7 Playwright tests) against a copied database on port 3231. The isolated temporary checkout used webpack because Turbopack cannot resolve dependencies symlinked outside its root. The owner's server and database on port 3230 were used only for read-only visual inspection. The independent code review reported no actionable findings. Design and plan: `docs/superpowers/specs/2026-11-15-collection-browser-design.md` and `docs/superpowers/plans/2026-11-15-collection-browser.md`.
+
 ## Owner's decisions (do not re-ask)
 
 - New standalone repo, same recipe as Commander Forge and Riftbound Forge: pure TypeScript engine without IO, SQLite (better-sqlite3), card images on disk, Next.js UI on localhost, shared types contract, staged build with a commit per task.
