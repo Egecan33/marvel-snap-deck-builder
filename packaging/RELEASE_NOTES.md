@@ -1,5 +1,8 @@
 Snap Forge builds, rates and improves Marvel Snap decks on your own computer, with an emphasis on creative decks that still work. These downloads include their own Node.js, so there is nothing else to install.
 
+**New in 0.2**
+- Collection browser: the Collection page now shows every released card. Click a card to mark it owned (unowned art is grey), search names and abilities, filter by ownership, energy and series, and sort by name, cost, power or series. Import and per-series marking are still there below the grid.
+
 **Downloads**
 - macOS Apple Silicon (M1 and later): `SnapForge-<version>-macos-arm64.zip`
 - macOS Intel: `SnapForge-<version>-macos-x64.zip`
