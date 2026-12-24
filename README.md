@@ -9,7 +9,7 @@
 [![Download](https://img.shields.io/github/v/release/Egecan33/marvel-snap-deck-builder?label=download&color=e8b04a)](https://github.com/Egecan33/marvel-snap-deck-builder/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Egecan33/marvel-snap-deck-builder/total.svg)](https://github.com/Egecan33/marvel-snap-deck-builder/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-e8b04a.svg)](LICENSE)
-![Tests](https://img.shields.io/badge/tests-450%2B%20passing-2ea44f.svg)
+[![CI](https://github.com/Egecan33/marvel-snap-deck-builder/actions/workflows/ci.yml/badge.svg)](https://github.com/Egecan33/marvel-snap-deck-builder/actions/workflows/ci.yml)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6.svg)
 ![Next.js](https://img.shields.io/badge/Next.js-App%20Router-000000.svg)
 ![No AI at runtime](https://img.shields.io/badge/runtime-no%20AI%2C%20just%20rules%20%26%20data-4c1.svg)
